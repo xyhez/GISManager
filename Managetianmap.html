@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>天地图-自动居中</title>
+    <script src="http://api.tianditu.gov.cn/api?v=4.0&tk=ec44a76ff7344b42a939a90c144ea8f6"></script>
+    <script src="qwebchannel.js"></script>
+    <style>
+        html,body,#mapDiv{margin:0;padding:0;width:100%;height:100%;}
+    </style>
+</head>
+<body>
+<div id="mapDiv"></div>
+
+<script>
+    let map, curMarker, curRect;
+
+    function initMap() {
+        const imgUrl = "http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=ec44a76ff7344b42a939a90c144ea8f6";
+        map = new T.Map("mapDiv", {layers:[new T.TileLayer(imgUrl)]});
+        map.centerAndZoom(new T.LngLat(116.40969, 39.89945), 12);
+        map.enableScrollWheelZoom();
+    }
+
+function handleFromQt(jsonMsg) {
+    if (curMarker) { map.removeOverLay(curMarker); curMarker = null; }
+    if (curRect)   { map.removeOverLay(curRect);   curRect   = null; }
+
+    if (jsonMsg.type === "single_point") {  // 标记单点
+        const point = new T.LngLat(jsonMsg.lng, jsonMsg.lat);
+        curMarker = new T.Marker(point);
+        map.addOverLay(curMarker);
+        map.panTo(point);
+    } else if (jsonMsg.type === "rect") {  // 标记矩形
+        const sw = new T.LngLat(jsonMsg.sw.lng, jsonMsg.sw.lat);
+        const ne = new T.LngLat(jsonMsg.ne.lng, jsonMsg.ne.lat);
+        const bounds = new T.LngLatBounds(sw, ne);
+        curRect = new T.Rectangle(bounds);
+        map.addOverLay(curRect);
+        map.panTo(bounds.getCenter());
+    }
+}
+
+    initMap();
+    new QWebChannel(qt.webChannelTransport, ch => {
+        window.bridge = ch.objects.bridge;
+        bridge.toWeb.connect(handleFromQt);
+        bridge.fromWeb("HTML 已加载完成");
+    });
+</script>
+</body>
+</html>

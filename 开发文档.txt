@@ -1,0 +1,63 @@
+﻿要完成的功能：
+    登录检验
+    注册检验
+    获取历史point/rect数据
+    当数据库更新后及时更新数据
+        方法：共享内存？管道？。。。
+    管理用户->增删改查
+    管理用户授权码->加时等
+
+数据库:
+    Manager:
+        username
+        pw
+        status
+
+
+create table Manager
+(
+    username          varchar(50)                 not null comment '用户名，主键'
+        primary key,
+    pw                varchar(128)                not null comment '密码',
+    status            varchar(20)  default 'DEAD' null comment '状态'
+)
+    comment '管理员表' charset = utf8mb4;
+
+
+接口文档:
+    发送登录请求:
+        type:checkLogin
+        username:
+        pw:
+        authcode:
+    接收登录请求结果:
+        type:LoginResult
+        CheckResult:
+    发送注册请求：
+        type:checkRegister
+        username:
+        pw:
+        phnum:
+        company:
+        email:
+    接收注册请求结果:
+        type:RegisterResult
+        RegisterResult:
+    登录之后接收历史数据:
+        type:historyPointData
+        id:
+        username:
+        lon:
+        lat:
+        remark:
+
+        type:historyRectData
+        id:
+        username:
+        swlon:
+        swlat:
+        nelon:
+        nelat:
+        remark:
+    提交
+

@@ -1,0 +1,24 @@
+# Build output
+build/
+
+# Qt Creator user-specific files
+*.pro.user
+*.pro.user.*
+
+# Compiled objects
+*.o
+*.obj
+*.moc
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Qt generated
+Makefile
+.qmake.stash
